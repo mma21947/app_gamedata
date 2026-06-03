@@ -12,17 +12,21 @@ export function LoginScreen({ onLogged }: { onLogged: () => void }) {
   const [loading, setLoading] = useState(false);
 
   async function handleLogin() {
+    if (!email.trim() || !password.trim()) {
+      Alert.alert('Campos obrigatórios', 'Informe e-mail e senha para continuar.');
+      return;
+    }
     try {
       setLoading(true);
       const data = await api.login(email.trim(), password.trim());
       if (data.user?.role === 'admin') {
-        Alert.alert('Acesso restrito', 'Este app template é direcionado para usuário não administrador.');
+        Alert.alert('Acesso restrito', 'Este app é direcionado para usuários não administradores.');
         return;
       }
       await AsyncStorage.multiSet([
         ['@cioeste:access', data.access],
         ['@cioeste:refresh', data.refresh],
-        ['@cioeste:user', JSON.stringify(data.user)]
+        ['@cioeste:user', JSON.stringify(data.user)],
       ]);
       onLogged();
     } catch (e: any) {
@@ -33,19 +37,45 @@ export function LoginScreen({ onLogged }: { onLogged: () => void }) {
   }
 
   return (
-    <ImageBackground source={require('../../src/img/fundo-login.jpeg')} style={styles.container} resizeMode="cover">
+    <ImageBackground source={require('../../src/img/fundo-login.jpeg')} style={styles.bg} resizeMode="cover">
+      <View style={styles.overlay} />
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-        <ScrollView contentContainerStyle={styles.overlay} keyboardShouldPersistTaps="handled">
+        <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+
           <View style={styles.logoBox}>
-            <Image source={require('../../src/img/logo_cioeste.png')} style={styles.logoImg} resizeMode="contain" />
-            <Text style={styles.sub}>O esporte da região, agora com você</Text>
+            <View style={styles.logoCard}>
+              <Image source={require('../../src/img/logo_cioeste.png')} style={styles.logo} resizeMode="contain" />
+            </View>
+            <Text style={styles.tagline}>O esporte da região, agora com você</Text>
           </View>
+
           <View style={styles.form}>
-            <Text style={styles.title}>Entrar</Text>
-            <TextField label="E-mail" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" />
-            <TextField label="Senha" value={password} onChangeText={setPassword} secureTextEntry />
-            <AppButton title="Acessar" onPress={handleLogin} loading={loading} />
+            <View style={styles.accentBar} />
+            <View style={styles.formInner}>
+              <Text style={styles.formTitle}>Entrar</Text>
+              <Text style={styles.formSub}>Acesse sua conta para continuar</Text>
+              <TextField
+                label="E-mail"
+                value={email}
+                onChangeText={setEmail}
+                autoCapitalize="none"
+                keyboardType="email-address"
+                autoComplete="email"
+                placeholder="seu@email.com"
+              />
+              <TextField
+                label="Senha"
+                value={password}
+                onChangeText={setPassword}
+                secureTextEntry
+                autoComplete="password"
+                placeholder="••••••••"
+              />
+              <AppButton title="Acessar" onPress={handleLogin} loading={loading} style={styles.submitBtn} />
+            </View>
           </View>
+
+          <Text style={styles.footer}>Cioeste GO © 2026</Text>
         </ScrollView>
       </KeyboardAvoidingView>
     </ImageBackground>
@@ -53,12 +83,35 @@ export function LoginScreen({ onLogged }: { onLogged: () => void }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1 },
+  bg: { flex: 1 },
+  overlay: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(6,14,26,0.72)' },
   flex: { flex: 1 },
-  overlay: { flexGrow: 1, justifyContent: 'center', padding: 20, backgroundColor: 'rgba(41, 96, 178, 0.46)' },
-  logoBox: { alignItems: 'center', marginBottom: 26 },
-  logoImg: { width: 300, height: 200, marginBottom: 8, backgroundColor: 'rgba(245, 241, 241, 0.31)', borderRadius: 12, padding: 8 },
-  sub: { color: colors.muted, marginTop: 4 },
-  form: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 22, padding: 18 },
-  title: { color: colors.text, fontSize: 22, fontWeight: '900', marginBottom: 16 }
+  scroll: { flexGrow: 1, justifyContent: 'center', padding: 20, paddingBottom: 40 },
+
+  logoBox: { alignItems: 'center', marginBottom: 32 },
+  logoCard: {
+    backgroundColor: 'rgba(13,26,43,0.9)',
+    borderRadius: 20,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: 'rgba(20,184,166,0.3)',
+    marginBottom: 14,
+  },
+  logo: { width: 260, height: 130 },
+  tagline: { color: colors.muted, fontSize: 13, letterSpacing: 0.5 },
+
+  form: {
+    backgroundColor: colors.surface,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: colors.border,
+    overflow: 'hidden',
+  },
+  accentBar: { height: 3, backgroundColor: colors.teal },
+  formInner: { padding: 22 },
+  formTitle: { color: colors.text, fontSize: 24, fontWeight: '900', marginBottom: 4 },
+  formSub: { color: colors.muted, fontSize: 13, marginBottom: 22 },
+  submitBtn: { marginTop: 6 },
+
+  footer: { color: colors.muted, textAlign: 'center', marginTop: 28, fontSize: 12 },
 });
