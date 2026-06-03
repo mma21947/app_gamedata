@@ -1,6 +1,9 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Platform } from 'react-native';
 
-export const API_BASE_URL = 'https://cioeste.gamedata.com.br/api';
+export const API_BASE_URL = Platform.OS === 'web'
+  ? '/api'
+  : 'https://cioeste.gamedata.com.br/api';
 
 // Callback chamado quando a sessão expira e não é possível renovar
 let onSessionExpired: (() => void) | null = null;
