@@ -1,17 +1,23 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Image, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
-import { Plus, Users } from 'lucide-react-native';
+import { Plus, Search, Users } from 'lucide-react-native';
 import { api } from '../api/client';
-import { Screen } from '../components/Screen';
-import { TextField } from '../components/TextField';
-import { colors } from '../theme/colors';
 
-const STATUS_MAP: Record<string, { label: string; color: string; bg: string }> = {
-  ativo:   { label: 'Ativo',   color: colors.success, bg: colors.successDark + '44' },
-  Ativo:   { label: 'Ativo',   color: colors.success, bg: colors.successDark + '44' },
-  inativo: { label: 'Inativo', color: colors.danger,  bg: colors.dangerDark  + '44' },
-  Inativo: { label: 'Inativo', color: colors.danger,  bg: colors.dangerDark  + '44' },
+const PALETTE = ['#0f766e','#1d4ed8','#7e22ce','#9f1239','#b45309','#065f46','#1e40af','#6b21a8'];
+function avatarBg(name: string) {
+  let h = 0; for (const c of name) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return PALETTE[h % PALETTE.length];
+}
+
+const STATUS: Record<string,{label:string;color:string}> = {
+  ativo:   {label:'Ativo',  color:'#4ade80'},
+  Ativo:   {label:'Ativo',  color:'#4ade80'},
+  active:  {label:'Ativo',  color:'#4ade80'},
+  inativo: {label:'Inativo',color:'#f87171'},
+  Inativo: {label:'Inativo',color:'#f87171'},
+  inactive:{label:'Inativo',color:'#f87171'},
 };
 
 export function AthletesScreen({ navigation }: any) {
@@ -31,121 +37,111 @@ export function AthletesScreen({ navigation }: any) {
   );
 
   return (
-    <Screen refreshControl={<RefreshControl refreshing={loading} onRefresh={load} tintColor={colors.teal} />}>
-      <View style={styles.header}>
-        <View>
-          <Text style={styles.h1}>Atletas</Text>
-          <Text style={styles.sub}>Cadastro e vínculo de atletas</Text>
+    <SafeAreaView style={s.safe}>
+      {/* ━━━ HEADER ━━━ */}
+      <View style={s.header}>
+        <View style={s.headerAccent} />
+        <View style={s.headerRow}>
+          <View>
+            <Text style={s.title}>Atletas</Text>
+            <Text style={s.sub}>{players.length} atleta(s) cadastrado(s)</Text>
+          </View>
+          <Pressable style={s.addBtn} onPress={() => navigation.navigate('CadastrarAtleta')}>
+            <Plus size={15} color="#fff" />
+            <Text style={s.addBtnText}>Novo</Text>
+          </Pressable>
         </View>
-        <Pressable style={styles.newBtn} onPress={() => navigation.navigate('CadastrarAtleta')}>
-          <Plus size={15} color="#fff" />
-          <Text style={styles.newBtnText}>Novo</Text>
-        </Pressable>
       </View>
 
-      <TextField
-        placeholder="Buscar por nome ou CPF..."
-        value={q}
-        onChangeText={setQ}
-        containerStyle={{ marginBottom: 16 }}
-      />
+      {/* ━━━ BUSCA ━━━ */}
+      <View style={s.searchBar}>
+        <Search size={16} color="#7a94b4" />
+        <TextInput
+          style={s.searchInput}
+          placeholder="Buscar por nome ou CPF..."
+          placeholderTextColor="#7a94b4"
+          value={q}
+          onChangeText={setQ}
+        />
+      </View>
 
-      {filtered.map(p => {
-        const name = p.name || p.nome || 'Atleta';
-        const initials = name.split(' ').slice(0, 2).map((w: string) => w[0] || '').join('').toUpperCase();
-        const statusKey = p.status || 'Ativo';
-        const status = STATUS_MAP[statusKey] || { label: statusKey, color: colors.warning, bg: colors.warningDark + '44' };
+      <ScrollView
+        contentContainerStyle={s.scroll}
+        showsVerticalScrollIndicator={false}
+        refreshControl={<RefreshControl refreshing={loading} onRefresh={load} tintColor="#14b8a6" />}
+      >
+        {filtered.map(p => {
+          const name = p.name || p.nome || 'Atleta';
+          const initials = name.split(' ').slice(0,2).map((w:string)=>w[0]||'').join('').toUpperCase();
+          const st = STATUS[p.status||'Ativo'] || {label: p.status_display || p.status || 'Ativo', color:'#f59e0b'};
 
-        return (
-          <Pressable key={p.id} onPress={() => navigation.navigate?.('DetalheAtleta', { player: p })}>
-            {({ pressed }) => (
-              <View style={[styles.card, pressed && styles.cardPressed]}>
-                <View style={styles.cardTop}>
+          return (
+            <Pressable key={p.id} onPress={() => navigation.navigate('DetalheAtleta', { player: p })}>
+              {({ pressed }) => (
+                <View style={[s.card, pressed && {opacity:0.82}]}>
                   {(p.photo || p.photo_url)
-                    ? <Image source={{ uri: p.photo || p.photo_url }} style={styles.avatar} />
-                    : (
-                      <View style={styles.avatarFallback}>
-                        <Text style={styles.initials}>{initials || '?'}</Text>
-                      </View>
-                    )
+                    ? <Image source={{uri: p.photo || p.photo_url}} style={s.avatar} />
+                    : <View style={[s.avatarFallback, {backgroundColor: avatarBg(name)}]}><Text style={s.initials}>{initials||'?'}</Text></View>
                   }
-                  <View style={styles.nameBlock}>
-                    <Text style={styles.name} numberOfLines={1}>{name}</Text>
-                    <Text style={styles.position}>{p.position || p.posicao || 'Posição não informada'}</Text>
+                  <View style={s.info}>
+                    <Text style={s.name} numberOfLines={1}>{name}</Text>
+                    <Text style={s.pos} numberOfLines={1}>{p.position || p.posicao || '—'}</Text>
+                    <Text style={s.team} numberOfLines={1}>{p.team_name || p.team || '—'}</Text>
                   </View>
-                  <View style={[styles.statusBadge, { backgroundColor: status.bg, borderColor: status.color + '88' }]}>
-                    <Text style={[styles.statusText, { color: status.color }]}>{status.label}</Text>
-                  </View>
-                </View>
-
-                <View style={styles.divider} />
-
-                <View style={styles.grid}>
-                  {[
-                    { label: 'CPF',         value: p.cpf || '-' },
-                    { label: 'Nascimento',  value: p.birth_date || p.data_nascimento || '-' },
-                    { label: 'Município',   value: p.municipality || p.municipio || '-' },
-                    { label: 'Equipe',      value: p.team_name || p.team || '-' },
-                  ].map(({ label, value }) => (
-                    <View key={label} style={styles.cell}>
-                      <Text style={styles.cellLabel}>{label}</Text>
-                      <Text style={styles.cellValue} numberOfLines={1}>{value}</Text>
+                  <View style={s.right}>
+                    <View style={[s.badge, {borderColor: st.color+'60', backgroundColor: st.color+'18'}]}>
+                      <Text style={[s.badgeText, {color: st.color}]}>{st.label}</Text>
                     </View>
-                  ))}
+                    {p.cpf ? <Text style={s.cpf}>{p.cpf}</Text> : null}
+                  </View>
                 </View>
-              </View>
-            )}
-          </Pressable>
-        );
-      })}
+              )}
+            </Pressable>
+          );
+        })}
 
-      {!filtered.length && !loading && (
-        <View style={styles.empty}>
-          <Users color={colors.border} size={48} />
-          <Text style={styles.emptyTitle}>{q ? 'Nenhum resultado' : 'Nenhum atleta'}</Text>
-          <Text style={styles.emptyText}>{q ? `Sem resultados para "${q}"` : 'Cadastre o primeiro atleta.'}</Text>
-        </View>
-      )}
-    </Screen>
+        {!filtered.length && !loading && (
+          <View style={s.empty}>
+            <Users color="#243348" size={56} />
+            <Text style={s.emptyTitle}>{q ? 'Sem resultados' : 'Nenhum atleta'}</Text>
+            <Text style={s.emptyText}>{q ? `Sem resultados para "${q}"` : 'Cadastre o primeiro atleta.'}</Text>
+          </View>
+        )}
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
-const styles = StyleSheet.create({
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 16 },
-  h1: { color: colors.text, fontSize: 28, fontWeight: '900', letterSpacing: -0.5 },
-  sub: { color: colors.muted, fontSize: 13, marginTop: 2 },
-  newBtn: {
-    flexDirection: 'row', alignItems: 'center', gap: 6,
-    backgroundColor: colors.teal, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 12, marginTop: 4,
-  },
-  newBtnText: { color: '#fff', fontWeight: '800', fontSize: 13 },
+const s = StyleSheet.create({
+  safe: { flex: 1, backgroundColor: '#060e1a' },
 
-  card: {
-    backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border,
-    borderRadius: 16, marginBottom: 12, overflow: 'hidden',
-  },
-  cardPressed: { opacity: 0.8 },
-  cardTop: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 },
+  header: { backgroundColor: '#0d1a2b', borderBottomWidth: 1, borderBottomColor: '#243348', overflow: 'hidden' },
+  headerAccent: { height: 4, backgroundColor: '#14b8a6' },
+  headerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingVertical: 14 },
+  title: { color: '#eef4ff', fontSize: 22, fontWeight: '900' },
+  sub: { color: '#7a94b4', fontSize: 13, marginTop: 2 },
+  addBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#14b8a6', paddingHorizontal: 14, paddingVertical: 10, borderRadius: 12 },
+  addBtnText: { color: '#fff', fontWeight: '800', fontSize: 13 },
 
-  avatar: { width: 52, height: 52, borderRadius: 26, backgroundColor: colors.surface2, borderWidth: 2, borderColor: colors.border },
-  avatarFallback: { width: 52, height: 52, borderRadius: 26, backgroundColor: colors.tealDark, alignItems: 'center', justifyContent: 'center' },
-  initials: { color: '#fff', fontWeight: '900', fontSize: 18 },
+  searchBar: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#152032', borderBottomWidth: 1, borderBottomColor: '#243348', paddingHorizontal: 16, paddingVertical: 12 },
+  searchInput: { flex: 1, color: '#eef4ff', fontSize: 14 },
 
-  nameBlock: { flex: 1 },
-  name: { color: colors.text, fontWeight: '900', fontSize: 15 },
-  position: { color: colors.teal, fontWeight: '700', fontSize: 12, marginTop: 3 },
+  scroll: { padding: 14, paddingBottom: 40 },
 
-  statusBadge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 20, borderWidth: 1 },
-  statusText: { fontSize: 11, fontWeight: '800' },
+  card: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: '#0d1a2b', borderWidth: 1, borderColor: '#243348', borderRadius: 16, padding: 14, marginBottom: 10 },
+  avatar: { width: 54, height: 54, borderRadius: 27, borderWidth: 2, borderColor: '#14b8a6' },
+  avatarFallback: { width: 54, height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center' },
+  initials: { color: '#fff', fontWeight: '900', fontSize: 20 },
+  info: { flex: 1, gap: 3 },
+  name: { color: '#eef4ff', fontWeight: '900', fontSize: 15 },
+  pos: { color: '#14b8a6', fontWeight: '700', fontSize: 12 },
+  team: { color: '#7a94b4', fontSize: 12 },
+  right: { alignItems: 'flex-end', gap: 6 },
+  badge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 20, borderWidth: 1 },
+  badgeText: { fontSize: 11, fontWeight: '800' },
+  cpf: { color: '#7a94b4', fontSize: 10 },
 
-  divider: { height: 1, backgroundColor: colors.border },
-
-  grid: { flexDirection: 'row', flexWrap: 'wrap', padding: 10, gap: 8 },
-  cell: { width: '47%', backgroundColor: colors.surface2, borderRadius: 10, padding: 10 },
-  cellLabel: { color: colors.muted, fontSize: 10, fontWeight: '800', textTransform: 'uppercase', letterSpacing: 0.6, marginBottom: 4 },
-  cellValue: { color: colors.text, fontWeight: '700', fontSize: 13 },
-
-  empty: { alignItems: 'center', paddingVertical: 48, gap: 10 },
-  emptyTitle: { color: colors.textDim, fontSize: 17, fontWeight: '800' },
-  emptyText: { color: colors.muted, textAlign: 'center', maxWidth: 240, lineHeight: 20 },
+  empty: { alignItems: 'center', paddingVertical: 60, gap: 12 },
+  emptyTitle: { color: '#c8d8f0', fontSize: 18, fontWeight: '800' },
+  emptyText: { color: '#7a94b4', textAlign: 'center', maxWidth: 240, lineHeight: 22 },
 });

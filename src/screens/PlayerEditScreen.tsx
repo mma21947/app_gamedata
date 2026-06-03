@@ -32,7 +32,8 @@ export function PlayerEditScreen({ route }: any) {
   const player = route.params?.player || {};
   const name = player.name || player.nome || 'Atleta';
   const initials = name.split(' ').slice(0, 2).map((w: string) => w[0] || '').join('').toUpperCase();
-  const isActive = (player.status || 'Ativo').toLowerCase() !== 'inativo';
+  const statusLabel = player.status_display || player.status || 'Ativo';
+  const isActive = !['inativo', 'inactive'].includes((player.status || '').toLowerCase());
 
   return (
     <SafeAreaView style={styles.safe} edges={['bottom']}>
@@ -51,7 +52,7 @@ export function PlayerEditScreen({ route }: any) {
             <Text style={styles.position}>{player.position || player.posicao || 'Posição não informada'}</Text>
             <View style={[styles.statusBadge, { backgroundColor: isActive ? colors.success + '22' : colors.danger + '22', borderColor: isActive ? colors.success + '66' : colors.danger + '66' }]}>
               <View style={[styles.statusDot, { backgroundColor: isActive ? colors.success : colors.danger }]} />
-              <Text style={[styles.statusText, { color: isActive ? colors.success : colors.danger }]}>{player.status || 'Ativo'}</Text>
+              <Text style={[styles.statusText, { color: isActive ? colors.success : colors.danger }]}>{statusLabel}</Text>
             </View>
           </View>
         </View>

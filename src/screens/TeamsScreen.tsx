@@ -1,10 +1,9 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Image, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import { ChevronRight, Plus, Shield } from 'lucide-react-native';
 import { api } from '../api/client';
-import { Screen } from '../components/Screen';
-import { colors } from '../theme/colors';
 
 export function TeamsScreen({ navigation }: any) {
   const [teams, setTeams] = useState<any[]>([]);
@@ -16,99 +15,90 @@ export function TeamsScreen({ navigation }: any) {
   useEffect(() => { load(); }, []);
   useFocusEffect(useCallback(() => { load(); }, []));
 
-  const sportLabel: Record<string, string> = { volei: 'Vôlei', futebol: 'Futebol', futsal: 'Futsal', basquete: 'Basquete' };
-  const genderLabel: Record<string, string> = { masculino: 'Masc', feminino: 'Fem', misto: 'Misto' };
-  const catLabel: Record<string, string> = { adulto: 'Adulto', sub17: 'Sub-17', sub15: 'Sub-15', sub13: 'Sub-13', master: 'Master' };
-
   return (
-    <Screen refreshControl={<RefreshControl refreshing={loading} onRefresh={load} tintColor={colors.teal} />}>
-      <View style={styles.header}>
-        <View>
-          <Text style={styles.h1}>Meu Time</Text>
-          <Text style={styles.sub}>Equipes vinculadas ao clube</Text>
+    <SafeAreaView style={s.safe}>
+      {/* ━━━ HEADER ━━━ */}
+      <View style={s.header}>
+        <View style={s.headerAccent} />
+        <View style={s.headerRow}>
+          <View>
+            <Text style={s.title}>Meu Time</Text>
+            <Text style={s.sub}>{teams.length} equipe(s) vinculada(s)</Text>
+          </View>
+          <Pressable style={s.addBtn} onPress={() => navigation.navigate('CadastrarEquipe')}>
+            <Plus size={15} color="#fff" />
+            <Text style={s.addBtnText}>Nova Equipe</Text>
+          </Pressable>
         </View>
-        <Pressable style={styles.newBtn} onPress={() => navigation.navigate('CadastrarEquipe')}>
-          <Plus size={15} color="#fff" />
-          <Text style={styles.newBtnText}>Nova Equipe</Text>
-        </Pressable>
       </View>
 
-      {teams.map(team => {
-        const sport = team.sport || team.modalidade || '';
-        const gender = team.gender || team.genero || '';
-        const cat = team.category || team.categoria || '';
-        const teamColor = team.color || team.cor || colors.teal;
-        return (
-          <Pressable key={team.id} onPress={() => navigation.navigate('DetalheEquipe', { team })}>
-            {({ pressed }) => (
-              <View style={[styles.card, pressed && styles.cardPressed]}>
-                <View style={[styles.shieldWrap, { backgroundColor: teamColor + '22', borderColor: teamColor + '55' }]}>
-                  {team.shield_url
-                    ? <Image source={{ uri: team.shield_url }} style={styles.shieldImg} resizeMode="contain" />
-                    : (
-                      <View style={[styles.shieldFallback, { backgroundColor: teamColor }]}>
-                        <Text style={styles.shieldInitials}>{(team.logo || team.acronym || team.short_name || team.name || '?').slice(0, 3)}</Text>
-                      </View>
-                    )
-                  }
-                </View>
-                <View style={styles.info}>
-                  <Text style={styles.name} numberOfLines={1}>{team.name || team.nome || 'Equipe'}</Text>
-                  <View style={styles.tags}>
-                    {sport ? <View style={styles.tag}><Text style={styles.tagText}>{sportLabel[sport] || sport}</Text></View> : null}
-                    {gender ? <View style={styles.tag}><Text style={styles.tagText}>{genderLabel[gender] || gender}</Text></View> : null}
-                    {cat ? <View style={styles.tag}><Text style={styles.tagText}>{catLabel[cat] || cat}</Text></View> : null}
-                  </View>
-                  {(team.city || team.cidade) && <Text style={styles.city}>{team.city || team.cidade}</Text>}
-                </View>
-                <ChevronRight color={colors.muted} size={18} />
-              </View>
-            )}
-          </Pressable>
-        );
-      })}
+      <ScrollView
+        contentContainerStyle={s.scroll}
+        showsVerticalScrollIndicator={false}
+        refreshControl={<RefreshControl refreshing={loading} onRefresh={load} tintColor="#14b8a6" />}
+      >
+        {teams.map(team => {
+          const tc = team.color || team.cor || '#14b8a6';
+          const acronym = (team.sigla || team.acronym || team.short_name || team.name || '?').slice(0, 3).toUpperCase();
+          const info = [team.sport || team.modalidade, team.gender || team.genero, team.category || team.categoria, team.city || team.cidade].filter(Boolean).join(' • ');
 
-      {!teams.length && !loading && (
-        <View style={styles.empty}>
-          <Shield color={colors.border} size={48} />
-          <Text style={styles.emptyTitle}>Nenhuma equipe</Text>
-          <Text style={styles.emptyText}>Cadastre sua primeira equipe clicando em "Nova Equipe".</Text>
-        </View>
-      )}
-    </Screen>
+          return (
+            <Pressable key={team.id} onPress={() => navigation.navigate('DetalheEquipe', { team })}>
+              {({ pressed }) => (
+                <View style={[s.card, pressed && { opacity: 0.82 }]}>
+                  <View style={[s.colorStripe, { backgroundColor: tc }]} />
+                  <View style={[s.shield, { backgroundColor: tc + '22', borderColor: tc + '55' }]}>
+                    {team.shield_url
+                      ? <Image source={{ uri: team.shield_url }} style={s.shieldImg} resizeMode="contain" />
+                      : <Text style={[s.acronym, { color: tc }]}>{acronym}</Text>
+                    }
+                  </View>
+                  <View style={s.cardInfo}>
+                    <Text style={s.teamName} numberOfLines={1}>{team.name || team.nome || 'Equipe'}</Text>
+                    {info ? <Text style={s.teamMeta} numberOfLines={1}>{info}</Text> : null}
+                  </View>
+                  <ChevronRight color="#7a94b4" size={18} />
+                </View>
+              )}
+            </Pressable>
+          );
+        })}
+
+        {!teams.length && !loading && (
+          <View style={s.empty}>
+            <Shield color="#243348" size={60} />
+            <Text style={s.emptyTitle}>Nenhuma equipe</Text>
+            <Text style={s.emptyText}>Toque em "Nova Equipe" para começar.</Text>
+          </View>
+        )}
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
-const styles = StyleSheet.create({
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 18 },
-  h1: { color: colors.text, fontSize: 28, fontWeight: '900', letterSpacing: -0.5 },
-  sub: { color: colors.muted, fontSize: 13, marginTop: 2 },
-  newBtn: {
-    flexDirection: 'row', alignItems: 'center', gap: 6,
-    backgroundColor: colors.teal, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 12,
-    marginTop: 4,
-  },
-  newBtnText: { color: '#fff', fontWeight: '800', fontSize: 13 },
+const s = StyleSheet.create({
+  safe: { flex: 1, backgroundColor: '#060e1a' },
 
-  card: {
-    flexDirection: 'row', alignItems: 'center', gap: 14,
-    backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border,
-    borderRadius: 16, padding: 14, marginBottom: 10,
-  },
-  cardPressed: { opacity: 0.8 },
-  shieldWrap: { width: 56, height: 56, borderRadius: 14, borderWidth: 1, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
-  shieldImg: { width: 52, height: 52 },
-  shieldFallback: { width: '100%', height: '100%', alignItems: 'center', justifyContent: 'center', borderRadius: 13 },
-  shieldInitials: { color: '#fff', fontWeight: '900', fontSize: 14, letterSpacing: 0.5 },
+  header: { backgroundColor: '#0d1a2b', borderBottomWidth: 1, borderBottomColor: '#243348', overflow: 'hidden' },
+  headerAccent: { height: 4, backgroundColor: '#14b8a6' },
+  headerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingVertical: 14 },
+  title: { color: '#eef4ff', fontSize: 22, fontWeight: '900' },
+  sub: { color: '#7a94b4', fontSize: 13, marginTop: 2 },
+  addBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#14b8a6', paddingHorizontal: 14, paddingVertical: 10, borderRadius: 12 },
+  addBtnText: { color: '#fff', fontWeight: '800', fontSize: 13 },
 
-  info: { flex: 1, gap: 5 },
-  name: { color: colors.text, fontWeight: '900', fontSize: 15 },
-  tags: { flexDirection: 'row', gap: 6, flexWrap: 'wrap' },
-  tag: { backgroundColor: colors.surface2, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 3, borderWidth: 1, borderColor: colors.border },
-  tagText: { color: colors.muted, fontSize: 11, fontWeight: '700' },
-  city: { color: colors.muted, fontSize: 12 },
+  scroll: { padding: 14, paddingBottom: 40 },
 
-  empty: { alignItems: 'center', paddingVertical: 48, gap: 10 },
-  emptyTitle: { color: colors.textDim, fontSize: 17, fontWeight: '800' },
-  emptyText: { color: colors.muted, textAlign: 'center', maxWidth: 240, lineHeight: 20 },
+  card: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#0d1a2b', borderWidth: 1, borderColor: '#243348', borderRadius: 16, marginBottom: 10, overflow: 'hidden', paddingRight: 14, paddingVertical: 14 },
+  colorStripe: { width: 5, alignSelf: 'stretch', marginRight: 12 },
+  shield: { width: 52, height: 52, borderRadius: 13, borderWidth: 1, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', marginRight: 14 },
+  shieldImg: { width: 48, height: 48 },
+  acronym: { fontWeight: '900', fontSize: 13 },
+  cardInfo: { flex: 1, gap: 5 },
+  teamName: { color: '#eef4ff', fontWeight: '900', fontSize: 15 },
+  teamMeta: { color: '#7a94b4', fontSize: 12 },
+
+  empty: { alignItems: 'center', paddingVertical: 60, gap: 12 },
+  emptyTitle: { color: '#c8d8f0', fontSize: 18, fontWeight: '800' },
+  emptyText: { color: '#7a94b4', textAlign: 'center', maxWidth: 240, lineHeight: 22 },
 });

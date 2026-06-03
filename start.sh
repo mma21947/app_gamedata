@@ -1,12 +1,10 @@
 #!/bin/bash
 set -e
 
-# Start Expo Metro bundler on internal port 8082
-npx expo start --web --port 8082 &
+# Limpa cache do Metro para garantir que o bundle seja regenerado
+npx expo start --web --port 8082 --clear &
 EXPO_PID=$!
 
-# Give Metro a few seconds to start before the proxy is hit
-sleep 3
+sleep 4
 
-# Start proxy server on port 5000 (forwards /api to backend, rest to Metro)
 node proxy-server.js

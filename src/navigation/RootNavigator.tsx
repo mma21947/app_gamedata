@@ -1,5 +1,5 @@
 import React from 'react';
-import { Alert, View, StyleSheet } from 'react-native';
+import { Alert, StyleSheet, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
@@ -13,21 +13,21 @@ import { SumulasScreen } from '../screens/SumulasScreen';
 import { TeamEditScreen } from '../screens/TeamEditScreen';
 import { TeamCreateScreen } from '../screens/TeamCreateScreen';
 import { PlayerCreateScreen } from '../screens/PlayerCreateScreen';
+import { PlayerEditScreen } from '../screens/PlayerEditScreen';
 
 const Stack = createNativeStackNavigator();
 const Tabs = createBottomTabNavigator();
 
 function TabIcon({ Icon, focused, color }: { Icon: any; focused: boolean; color: string }) {
   return (
-    <View style={[tabStyles.iconWrap, focused && tabStyles.iconActive]}>
-      <Icon color={color} size={21} />
+    <View style={[tabStyles.wrap, focused && tabStyles.active]}>
+      <Icon color={color} size={20} />
     </View>
   );
 }
-
 const tabStyles = StyleSheet.create({
-  iconWrap: { padding: 6, borderRadius: 10 },
-  iconActive: { backgroundColor: colors.teal + '22' },
+  wrap: { padding: 6, borderRadius: 10 },
+  active: { backgroundColor: colors.teal + '25' },
 });
 
 function MainTabs({ onLogout }: { onLogout: () => void }) {
@@ -39,9 +39,9 @@ function MainTabs({ onLogout }: { onLogout: () => void }) {
           backgroundColor: colors.surface,
           borderTopColor: colors.border,
           borderTopWidth: 1,
-          height: 62,
-          paddingBottom: 8,
-          paddingTop: 4,
+          height: 64,
+          paddingBottom: 10,
+          paddingTop: 6,
         },
         tabBarActiveTintColor: colors.teal,
         tabBarInactiveTintColor: colors.muted,
@@ -73,12 +73,12 @@ function MainTabs({ onLogout }: { onLogout: () => void }) {
   );
 }
 
-const headerOpts = (title: string) => ({
+const stackHeader = (title: string) => ({
   headerShown: true,
   title,
   headerStyle: { backgroundColor: colors.surface },
   headerTintColor: colors.text,
-  headerTitleStyle: { fontWeight: '800' as const, fontSize: 16 },
+  headerTitleStyle: { fontWeight: '800' as const, fontSize: 17 },
   headerShadowVisible: false,
   headerBackTitleVisible: false,
 });
@@ -103,9 +103,10 @@ export function RootNavigator({ signed, onLogin, onLogout }: { signed: boolean; 
       ) : (
         <>
           <Stack.Screen name="Main">{() => <MainTabs onLogout={handleLogout} />}</Stack.Screen>
-          <Stack.Screen name="DetalheEquipe" component={TeamEditScreen} options={headerOpts('Detalhes da Equipe')} />
-          <Stack.Screen name="CadastrarEquipe" component={TeamCreateScreen} options={headerOpts('Nova Equipe')} />
-          <Stack.Screen name="CadastrarAtleta" component={PlayerCreateScreen} options={headerOpts('Novo Atleta')} />
+          <Stack.Screen name="DetalheEquipe" component={TeamEditScreen} options={stackHeader('Detalhes da Equipe')} />
+          <Stack.Screen name="DetalheAtleta" component={PlayerEditScreen} options={stackHeader('Detalhes do Atleta')} />
+          <Stack.Screen name="CadastrarEquipe" component={TeamCreateScreen} options={stackHeader('Nova Equipe')} />
+          <Stack.Screen name="CadastrarAtleta" component={PlayerCreateScreen} options={stackHeader('Novo Atleta')} />
         </>
       )}
     </Stack.Navigator>
