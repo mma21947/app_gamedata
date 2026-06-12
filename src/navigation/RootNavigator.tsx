@@ -1,10 +1,13 @@
+
 import React from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { Home, Shield, Users, ClipboardList } from 'lucide-react-native';
+import { Home, Shield, Users, ClipboardList, Presentation } from 'lucide-react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors } from '../theme/colors';
+import { TacticalBoardScreen } from '../screens/TacticalBoardScreen';
 import { LoginScreen } from '../screens/LoginScreen';
 import { DashboardScreen } from '../screens/DashboardScreen';
 import { TeamsScreen } from '../screens/TeamsScreen';
@@ -31,6 +34,7 @@ const tabStyles = StyleSheet.create({
 });
 
 function MainTabs({ onLogout }: { onLogout: () => void }) {
+  const insets = useSafeAreaInsets();
   return (
     <Tabs.Navigator
       screenOptions={{
@@ -39,8 +43,8 @@ function MainTabs({ onLogout }: { onLogout: () => void }) {
           backgroundColor: colors.surface,
           borderTopColor: colors.border,
           borderTopWidth: 1,
-          height: 64,
-          paddingBottom: 10,
+          height: 56 + insets.bottom,
+          paddingBottom: insets.bottom || 8,
           paddingTop: 6,
         },
         tabBarActiveTintColor: colors.teal,
@@ -69,6 +73,11 @@ function MainTabs({ onLogout }: { onLogout: () => void }) {
         component={SumulasScreen}
         options={{ tabBarIcon: ({ focused, color }) => <TabIcon Icon={ClipboardList} focused={focused} color={color} /> }}
       />
+      {/* <Tabs.Screen
+        name="Lousa"
+        component={TacticalBoardScreen}
+        options={{ tabBarIcon: ({ focused, color }) => <TabIcon Icon={Presentation} focused={focused} color={color} /> }}
+      /> */}
     </Tabs.Navigator>
   );
 }

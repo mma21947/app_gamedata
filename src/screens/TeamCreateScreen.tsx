@@ -21,6 +21,34 @@ import { Screen } from '../components/Screen';
 import { TextField } from '../components/TextField';
 import { colors } from '../theme/colors';
 
+function maskPhone(v: string) {
+  const d = v.replace(/\D/g, "").slice(0, 11);
+  if (d.length <= 10) return d.replace(/(\d{2})(\d)/, "($1) $2").replace(/(\d{4})(\d)/, "$1-$2");
+  return d.replace(/(\d{2})(\d)/, "($1) $2").replace(/(\d{5})(\d)/, "$1-$2");
+}
+
+function MaskedField({ label, value, onChangeText, placeholder, mask, keyboardType, maxLength }: {
+  label: string; value: string; onChangeText: (v: string) => void;
+  placeholder: string; mask: (v: string) => string;
+  keyboardType?: "default" | "numeric" | "phone-pad"; maxLength?: number;
+}) {
+  return (
+    <View style={mf.wrap}>
+      <Text style={mf.label}>{label}</Text>
+      <TextInput
+        style={mf.input}
+        value={value}
+        onChangeText={v => onChangeText(mask(v))}
+        placeholder={placeholder}
+        placeholderTextColor="#6b7280"
+        keyboardType={keyboardType || "default"}
+        maxLength={maxLength}
+      />
+    </View>
+  );
+}
+
+
 // ─── Constantes ───────────────────────────────────────────────────────────────
 
 const SPORTS = [
@@ -182,6 +210,7 @@ function StepDot({ step, current }: { step: number; current: number }) {  return
     </View>
   );
 }
+
 
 // ─── Tela principal ───────────────────────────────────────────────────────────
 
@@ -443,7 +472,15 @@ export function TeamCreateScreen({ navigation }: any) {
 
         <Card title="Contato">
           <TextField label="Responsável" value={contact} onChangeText={setContact} placeholder="Nome do responsável" />
-          <TextField label="Telefone" value={phone} onChangeText={setPhone} placeholder="(11) 99999-0000" keyboardType="phone-pad" />
+          <MaskedField
+              label="Telefone"
+              value={phone}
+              onChangeText={setPhone}
+              placeholder="(11) 99999-0000"
+              keyboardType="phone-pad"
+              mask={maskPhone}
+              maxLength={15}
+            />
           <TextField label="E-mail" value={email} onChangeText={setEmail} placeholder="time@clube.com.br" keyboardType="email-address" autoCapitalize="none" />
         </Card>
 
@@ -458,7 +495,15 @@ export function TeamCreateScreen({ navigation }: any) {
         <Card title="Adicionar Membro">
           <TextField label="Nome completo *" value={staffName} onChangeText={setStaffName} placeholder="Nome do membro" />
           <SelectorField label="Função *" options={STAFF_ROLES} value={staffRole} placeholder="Selecione a função" onPress={() => setStaffRoleModal(true)} />
-          <TextField label="Telefone" value={staffPhone} onChangeText={setStaffPhone} placeholder="(11) 99999-0000" keyboardType="phone-pad" />
+          <MaskedField
+              label="Telefone"
+              value={phone}
+              onChangeText={setPhone}
+              placeholder="(11) 99999-0000"
+              keyboardType="phone-pad"
+              mask={maskPhone}
+              maxLength={15}
+            />
           <TextField label="E-mail" value={staffEmail} onChangeText={setStaffEmail} placeholder="email@exemplo.com" keyboardType="email-address" autoCapitalize="none" />
           <TextField label="Registro profissional" value={staffReg} onChangeText={setStaffReg} placeholder="ex: FVSP-001" />
           <AppButton title="+ Adicionar membro" onPress={addStaff} variant="secondary" />
@@ -659,6 +704,12 @@ const sel = StyleSheet.create({
   value: { color: colors.text, fontWeight: '600' },
   placeholder: { color: colors.muted },
   arrow: { color: colors.muted, fontSize: 16 },
+});
+
+const mf = StyleSheet.create({
+  wrap: { marginBottom: 12 },
+  label: { color: colors.muted, fontWeight: "800", letterSpacing: 0.8, marginBottom: 6, textTransform: "uppercase", fontSize: 12 },
+  input: { backgroundColor: "#091426", borderWidth: 1, borderColor: colors.border, borderRadius: 12, paddingHorizontal: 14, minHeight: 46, color: colors.text, fontSize: 15 },
 });
 
 const dot = StyleSheet.create({

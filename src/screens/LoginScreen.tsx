@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
-import { Alert, Image, ImageBackground, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Image, ImageBackground, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View, Pressable } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { api } from '../api/client';
 import { AppButton } from '../components/AppButton';
 import { TextField } from '../components/TextField';
 import { colors } from '../theme/colors';
+import { Ionicons } from '@expo/vector-icons';
 
 export function LoginScreen({ onLogged }: { onLogged: () => void }) {
   const [email, setEmail] = useState('');
@@ -44,7 +45,7 @@ export function LoginScreen({ onLogged }: { onLogged: () => void }) {
 
           <View style={styles.logoBox}>
             <View style={styles.logoCard}>
-              <Image source={require('../../src/img/logo_cioeste.png')} style={styles.logo} resizeMode="contain" />
+              <Image source={require('../../src/img/logo_gamedata.png')} style={styles.logo} resizeMode="contain" />
             </View>
             <Text style={styles.tagline}>O esporte da região, agora com você</Text>
           </View>
@@ -75,7 +76,7 @@ export function LoginScreen({ onLogged }: { onLogged: () => void }) {
             </View>
           </View>
 
-          <Text style={styles.footer}>Cioeste GO © 2026</Text>
+          <Text style={styles.footer}>GameData © 2026</Text>
         </ScrollView>
       </KeyboardAvoidingView>
     </ImageBackground>
@@ -90,18 +91,18 @@ const styles = StyleSheet.create({
 
   logoBox: { alignItems: 'center', marginBottom: 32 },
   logoCard: {
-    backgroundColor: 'rgba(13,26,43,0.9)',
+    backgroundColor: 'rgba(13, 26, 43, 0.26)',
     borderRadius: 20,
     padding: 16,
     borderWidth: 1,
-    borderColor: 'rgba(20,184,166,0.3)',
+    borderColor: 'rgba(20, 184, 165, 0.14)',
     marginBottom: 14,
   },
-  logo: { width: 260, height: 130 },
+  logo: { width: 360, height: 230 },
   tagline: { color: colors.muted, fontSize: 13, letterSpacing: 0.5 },
 
   form: {
-    backgroundColor: colors.surface,
+    backgroundColor: 'rgba(35, 43, 13, 0.26)',
     borderRadius: 20,
     borderWidth: 1,
     borderColor: colors.border,

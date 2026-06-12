@@ -1,0 +1,12 @@
+{
+  "expo": {
+    "extra": {
+      "eas": {
+        "projectId": "2f3474a8-e735-436d-8d60-a701152c4333"
+      }
+    },
+    "android": {
+      "package": "com.marcelo.alencar.cioestegomobiletemplate"
+    }
+  }
+}

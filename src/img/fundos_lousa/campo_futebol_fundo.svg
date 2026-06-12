@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1047" viewBox="0 0 1920 1047" role="img" aria-labelledby="title desc">
+<title id="title">Campo de futebol vetorizado</title>
+<desc id="desc">Ilustração vetorial de um campo de futebol em vista superior com faixas verdes e marcações brancas.</desc>
+<defs>
+<clipPath id="pitchClip"><rect x="155" y="112" width="1609" height="822"/></clipPath>
+<clipPath id="leftArcClip"><rect x="352" y="322" width="120" height="400"/></clipPath>
+<clipPath id="rightArcClip"><rect x="1447" y="322" width="120" height="400"/></clipPath>
+<style><![CDATA[
+.bg{fill:#388e3c;}
+.s1{fill:#3a9141;}
+.s2{fill:#52a944;}
+.ln{fill:none;stroke:#f1f1f1;stroke-width:6;stroke-linecap:square;stroke-linejoin:miter;}
+.goal{fill:none;stroke:#f1f1f1;stroke-width:6;stroke-linecap:square;stroke-linejoin:miter;}
+.fillw{fill:#f1f1f1;}
+]]></style>
+</defs>
+<rect class="bg" width="1920" height="1047"/>
+<g clip-path="url(#pitchClip)">
+<rect class="s1" x="155" y="112" width="1609" height="822"/>
+<rect class="s1" x="155.00" y="112" width="90.39" height="822"/>
+<rect class="s2" x="244.39" y="112" width="90.39" height="822"/>
+<rect class="s1" x="333.78" y="112" width="90.39" height="822"/>
+<rect class="s2" x="423.17" y="112" width="90.39" height="822"/>
+<rect class="s1" x="512.56" y="112" width="90.39" height="822"/>
+<rect class="s2" x="601.94" y="112" width="90.39" height="822"/>
+<rect class="s1" x="691.33" y="112" width="90.39" height="822"/>
+<rect class="s2" x="780.72" y="112" width="90.39" height="822"/>
+<rect class="s1" x="870.11" y="112" width="90.39" height="822"/>
+<rect class="s2" x="959.50" y="112" width="90.39" height="822"/>
+<rect class="s1" x="1048.89" y="112" width="90.39" height="822"/>
+<rect class="s2" x="1138.28" y="112" width="90.39" height="822"/>
+<rect class="s1" x="1227.67" y="112" width="90.39" height="822"/>
+<rect class="s2" x="1317.06" y="112" width="90.39" height="822"/>
+<rect class="s1" x="1406.44" y="112" width="90.39" height="822"/>
+<rect class="s2" x="1495.83" y="112" width="90.39" height="822"/>
+<rect class="s1" x="1585.22" y="112" width="90.39" height="822"/>
+<rect class="s2" x="1674.61" y="112" width="90.39" height="822"/>
+</g>
+<rect class="ln" x="155" y="112" width="1609" height="822"/>
+<line class="ln" x1="959.5" y1="112" x2="959.5" y2="934"/>
+<circle class="ln" cx="959.5" cy="523.0" r="114"/>
+<circle class="fillw" cx="959.5" cy="523.0" r="22"/>
+<rect class="ln" x="155" y="322" width="197" height="400"/>
+<rect class="ln" x="1567" y="322" width="197" height="400"/>
+<rect class="ln" x="155" y="434" width="67" height="178"/>
+<rect class="ln" x="1697" y="434" width="67" height="178"/>
+<rect class="goal" x="125" y="459" width="30" height="127"/>
+<rect class="goal" x="1764" y="459" width="30" height="127"/>
+<g clip-path="url(#leftArcClip)"><circle class="ln" cx="352" cy="523.0" r="67"/></g>
+<g clip-path="url(#rightArcClip)"><circle class="ln" cx="1567" cy="523.0" r="67"/></g>
+<path class="ln" d="M 155 196 A 84 84 0 0 0 239 112"/>
+<path class="ln" d="M 155 196 A 84 84 0 0 0 239 112" transform="matrix(-1 0 0 1 1919 0)"/>
+<path class="ln" d="M 155 850 A 84 84 0 0 1 239 934"/>
+<path class="ln" d="M 155 850 A 84 84 0 0 1 239 934" transform="matrix(-1 0 0 1 1919 0)"/>
+</svg>

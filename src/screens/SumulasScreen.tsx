@@ -41,15 +41,15 @@ export function SumulasScreen() {
         refreshControl={<RefreshControl refreshing={loading} onRefresh={load} tintColor="#14b8a6" />}
       >
         {matches.map(m => {
-          const home = m.home_team?.name || m.home_team || 'Casa';
-          const away = m.away_team?.name || m.away_team || 'Visitante';
+          const home = m.home_team?.name || m.home_team_name || 'Casa';
+          const away = m.away_team?.name || m.away_team_name || 'Visitante';
           const st = getStatus(m.status);
           const hasScore = m.home_score != null;
 
           return (
             <View key={m.id} style={s.card}>
               <View style={s.cardTop}>
-                <Text style={s.comp} numberOfLines={1}>{m.competition?.name || m.competition || 'Competição'}</Text>
+                <Text style={s.comp} numberOfLines={1}>{m.competition?.name || m.round_number || 'Competição'}</Text>
                 <View style={[s.stBadge, {backgroundColor: st.bg, borderColor: st.color+'55'}]}>
                   <Text style={[s.stText, {color: st.color}]}>{st.label}</Text>
                 </View>
